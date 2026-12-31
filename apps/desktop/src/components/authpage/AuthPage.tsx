@@ -3,11 +3,12 @@ import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { Separator } from "../ui/separator";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import { Check } from "lucide-react";
 
 export function AuthPage() {
     return <div className="h-screen w-full flex justify-center items-center">
         <div className="h-screen w-full bg-[#F7F7F3] flex justify-center items-center ">
-            <div className="h-130 w-100 shadow-2xl border-2 rounded-2xl py-4 px-2 flex flex-col gap-2">
+            <div className="h-130 w-100  rounded-2xl py-4 px-2 flex flex-col gap-2">
                 <Logo />
                 <Label className="text-3xl text-[#252923]  font-semibold">Welcome back</Label>
                 <span className="text-sm text-[#777D73]">Sign in to continue to your agent.</span>
@@ -41,8 +42,38 @@ export function AuthPage() {
             </div>
 
         </div>
-        <div className="h-screen w-full bg-[#EFEFE9]">
-
+        <div className="h-screen w-full bg-[#EFEFE9] hidden lg:flex justify-center items-center">
+            <div className="h-130 min-lg:w-140 w-100   rounded-2xl py-4 px-2 flex flex-col gap-4">
+                <div>
+                    <h1 className="text-3xl font-semibold">Don’t tell your computer what to click. Just say what you want done.</h1>
+                <span className="text-sm text-[#777D73]">Nexa is a desktop AI agent that plans, acts and checks its own work.</span>
+                </div>
+                <div className="flex justify-center">
+                    <div className="bg-white h-41 w-full rounded-lg px-9 py-4 flex flex-col gap-3">
+                        <h4>Find React developer jobs for 0-2 of experience</h4>
+                        <div className="flex flex-col gap-2 text-[#648B6A]">
+                            <span className="flex items-center gap-2"><Check size={18}/> Opened browser</span>
+                            <span className="flex items-center gap-2"><Check size={18}/>Search Linkedin</span>
+                            <span className="flex items-center gap-2"><Check size={18}/> Applied experience filter</span>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div className="flex flex-col gap-3">
+                    <div>
+                        <h3 className="text-lg">speak or type </h3>
+                        <span className="text-sm">Give instructions in everyday language.</span>
+                    </div>
+                    <div>
+                        <h3 className="text-lg">Works across your computer</h3>
+                        <span className="text-sm">Apps, files and websites.</span>
+                    </div>
+                    <div>
+                        <h3 className="text-lg">You stay in control </h3>
+                        <span className="text-sm">Sensitive actions wait for your approval.</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 }
