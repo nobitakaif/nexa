@@ -1,159 +1,249 @@
-# Turborepo starter
+# Autonomous AI Desktop Agent
 
-This Turborepo starter is maintained by the Turborepo core team.
+> **Tell your computer what you want done. Let your AI handle the
+> steps.**
 
-## Using this example
+An AI-powered Windows desktop assistant that understands
+natural-language and voice commands, interacts with desktop applications
+and websites, and completes multi-step tasks with verification and user
+approval when needed.
 
-Run the following command:
+## Overview
 
-```sh
-npx create-turbo@latest
+Instead of manually opening apps, navigating websites, clicking buttons,
+and repeating everyday tasks, users describe the outcome they want. The
+agent plans the work, chooses the right tools, observes what happens,
+and adjusts when something fails.
+
+**Initial target:** Windows 11\
+**Application type:** Downloadable desktop app\
+**Architecture:** Turborepo monorepo
+
+## Example Tasks
+
+-   "Open Brave."
+-   "Find React developer jobs on LinkedIn that require 0--2 years of
+    experience."
+-   "Find PDFs in my Downloads folder and organize them into a folder."
+-   "Open VS Code, create a Next.js project, and start the dev server."
+-   "Research laptops under ₹80,000 and compare their specifications."
+-   "Open Gmail, read the first unread email, and draft a reply."
+
+These are examples, not hardcoded workflows. The agent should interpret
+each request and determine the steps dynamically.
+
+## How It Works
+
+1.  **Understand** --- Convert voice to text, or accept a typed request.
+2.  **Plan** --- Use an LLM and LangGraph to break the goal into steps.
+3.  **Observe** --- Inspect browser content, accessibility information,
+    or the desktop.
+4.  **Act** --- Select and execute the appropriate tools.
+5.  **Verify** --- Check whether each action succeeded.
+6.  **Recover** --- Retry or replan when possible; ask the user when
+    necessary.
+
+## Technology Stack
+
+  -----------------------------------------------------------------------
+  Area                    Technology              Responsibility
+  ----------------------- ----------------------- -----------------------
+  Monorepo                Turborepo               Manage apps and shared
+                                                  packages
+
+  Package manager         Bun                     JavaScript/TypeScript
+                                                  tooling
+
+  Desktop                 Tauri                   Native Windows
+                                                  application
+
+  Frontend                React, TypeScript,      User interface
+                          Tailwind CSS            
+
+  API backend             ElysiaJS + Bun          Authentication, CRUD,
+                                                  application APIs
+
+  AI backend              Python + FastAPI        Agent runtime and AI
+                                                  services
+
+  Agent orchestration     LangGraph               Planning and workflow
+                                                  state
+
+  LLM                     Provider-agnostic       Reasoning and tool
+                                                  selection
+
+  Browser automation      Playwright              Browser interaction
+
+  Desktop automation      PyAutoGUI, Windows UI   Desktop interaction
+                          Automation              
+
+  Database                PostgreSQL              Persistent application
+                                                  data
+
+  ORM                     Prisma                  TypeScript database
+                                                  access
+
+  Voice                   Whisper or equivalent;  Speech input and
+                          pluggable TTS           responses
+
+  Real-time updates       WebSockets or SSE       Stream task progress
+  -----------------------------------------------------------------------
+
+A separate vector database is not part of the initial setup. Consider
+pgvector or another solution only when semantic retrieval is needed.
+
+## Architecture
+
+``` text
+Tauri + React Desktop App
+          |
+          | Local communication
+          v
+   Python + FastAPI
+   LangGraph Agent Runtime
+          |
+          +---- Browser tools (Playwright)
+          |
+          +---- Desktop tools (Windows UI Automation)
+          |
+          +---- LLM / Speech services
+
+Tauri Desktop App
+          |
+          v
+      ElysiaJS API
+          |
+          v
+   PostgreSQL + Prisma
 ```
 
-## What's inside?
+-   **Tauri + React:** Desktop UI, voice interface, task progress,
+    screen preview, and approval dialogs.
+-   **ElysiaJS:** Authentication, users, CRUD operations, task/session
+    records, and application APIs.
+-   **Python + FastAPI:** Agent planning, tool execution, browser and
+    desktop automation, perception, verification, and recovery.
+-   **PostgreSQL + Prisma:** Persistent application data. ElysiaJS owns
+    database access initially; Python communicates through authenticated
+    APIs.
 
-This Turborepo includes the following packages/apps:
+The computer-control runtime must run locally on the user's Windows
+machine so it can interact with the actual desktop.
 
-### Apps and Packages
+## Browser and Desktop Control
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+The agent supports two interaction approaches and chooses based on the
+task.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+  -----------------------------------------------------------------------
+  Task                                Preferred approach
+  ----------------------------------- -----------------------------------
+  Launch Brave                        Windows application launcher
 
-### Utilities
+  Navigate to a website               Playwright
 
-This Turborepo has some additional tools already setup for you:
+  Click or fill a web page            Playwright when supported
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+  Interact with desktop apps          Windows UI Automation
 
-### Build
+  Visual interaction or unsupported   Screenshot + mouse/keyboard
+  controls                            automation
+  -----------------------------------------------------------------------
 
-To build all apps and packages, run the following command:
+Playwright does not normally move the physical mouse cursor. Desktop
+automation can visibly move the cursor when using mouse-control tools.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Safety and Permissions
 
-```sh
-cd my-turborepo
-turbo build
+Actions with meaningful consequences require explicit user approval,
+including:
+
+-   Sending emails or messages
+-   Submitting applications or forms
+-   Making purchases
+-   Deleting important files
+-   Running potentially destructive commands
+
+The agent must validate tool inputs, enforce permission boundaries, and
+record important actions. It must not blindly execute arbitrary commands
+generated by an LLM.
+
+## Monorepo Structure
+
+``` text
+computer-agent/
+├── apps/
+│   ├── desktop/              # Tauri + React
+│   │   ├── src/
+│   │   └── src-tauri/
+│   ├── api/                   # ElysiaJS
+│   │   └── src/
+│   │       └── modules/
+│   │           ├── auth/
+│   │           ├── users/
+│   │           ├── tasks/
+│   │           └── agent-sessions/
+│   └── ai/                    # Python + FastAPI
+│       ├── app/
+│       │   ├── agents/
+│       │   ├── perception/
+│       │   ├── tools/
+│       │   │   ├── browser/
+│       │   │   └── desktop/
+│       │   ├── memory/
+│       │   ├── security/
+│       │   └── main.py
+│       ├── pyproject.toml
+│       └── uv.lock
+├── packages/
+│   ├── db/                    # Prisma schema and migrations
+│   ├── types/
+│   └── config/
+├── turbo.json
+├── package.json
+└── bun.lock
 ```
 
-Without global `turbo`, use your package manager:
+The structure can evolve as the project grows.
 
-```sh
-cd my-turborepo
-npx turbo build
-bun exec turbo build
-bun exec turbo build
-```
+## Development Roadmap
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Build incrementally. Avoid implementing every subsystem at once.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+-   [ ] **Phase 1 --- Desktop foundation:** Set up the monorepo, Tauri
+    UI, local FastAPI service, text commands, and application launching.
+-   [ ] **Phase 2 --- Browser automation:** Integrate Playwright and
+    support navigation, search, clicking, typing, and content
+    extraction.
+-   [ ] **Phase 3 --- Agent workflow:** Add an LLM and LangGraph
+    planning, tool selection, observation, verification, and recovery.
+-   [ ] **Phase 4 --- Desktop perception:** Add screenshots, Windows UI
+    Automation, and mouse/keyboard control.
+-   [ ] **Phase 5 --- Application backend:** Add ElysiaJS, Prisma,
+    PostgreSQL, authentication, and task history.
+-   [ ] **Phase 6 --- Voice and streaming:** Add speech-to-text,
+    text-to-speech, and real-time task updates.
+-   [ ] **Phase 7 --- Production readiness:** Improve security,
+    approvals, logging, evaluations, packaging, and installation.
 
-```sh
-turbo build --filter=docs
-```
+## Engineering Principles
 
-Without global `turbo`:
+-   Keep services modular and responsibilities clearly separated.
+-   Use typed API contracts and validated tool inputs.
+-   Keep LLM providers interchangeable.
+-   Prefer browser DOM/accessibility interaction when reliable; use
+    visual automation when needed.
+-   Verify actions instead of assuming they succeeded.
+-   Handle failures and ask for help when recovery is unsafe or
+    uncertain.
+-   Avoid hardcoded website-specific workflows.
+-   Do not add infrastructure before there is a clear need.
 
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
-```
+## Project Goal
 
-### Develop
+Build a reliable desktop AI agent that can understand what a user wants,
+interact with their computer, complete useful multi-step tasks, verify
+its work, and communicate naturally.
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+**Product philosophy:** Don't tell your computer what to click. Just
+tell your AI what you want done.
