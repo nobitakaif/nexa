@@ -1,0 +1,80 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum OAuthProvider {
+  GOOGLE
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model User {
+  id                  Uuid    @id @onCreate(uuid())
+  email               String(storage: varchar, length: 320) @unique
+  passwordHash        String?
+  name                String
+  image               String
+  emailVerifiedAt     DateTime?
+  updateAt            DateTime  @onUpdate(now()) 
+  createdAt           DateTime @default(now())
+
+  oauthAccounts       OAuthAccount[]
+  sessions            Session[]
+  verificationToken   VerificationToken[]
+  @@map("users")
+}
+
+model OAuthAccount{
+  id                Uuid    @id @onCreate(uuid())
+  userId            Uuid
+  provider          OAuthProvider
+  providerAccountId String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @onUpdate(now())
+  user              User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model Session {
+  id                Uuid    @id @onCreate(uuid())
+  userId            Uuid
+  tokenHash         String(storage:varchar, length:64) @unique
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  lastUsedAt        DateTime?
+  userAgent         String?
+  ipAddress         String(storage:varchar,length:45)?
+  createdAt         DateTime @default(now())
+
+  user              User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model VerificationToken{
+  id              Uuid    @id @onCreate(uuid())
+  userId          Uuid?
+  identifier      String
+  tokenHash       String(storage:varchar,length:64) @unique
+  purpose         VerificationPurpose
+  expiresAt       DateTime
+  consumedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  user            User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([identifier, purpose])
+  @@index([expiresAt])
+  @@map("verification_token")
+
+}

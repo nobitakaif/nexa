@@ -1,0 +1,29 @@
+{
+  "name": "@repo/db",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "exports":{
+    "." : "./index.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "@types/pg": "^8.20.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.22.0",
+    "temporal-polyfill": "^1.0.8"
+  },
+  "scripts": {
+    "contract:emit": "prisma contract emit"
+  }
+}
