@@ -1,13 +1,17 @@
 {
-  "name": "elysia",
+  "name": "@repo/elysia",
   "version": "1.0.50",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "bun run --watch src/index.ts"
   },
+  "exports": {
+    "./app" : "./src/app.ts"
+  },
   "dependencies": {
-    "elysia": "latest",
-    "@repo/db" : "workspace:*"
+    "@elysia/jwt": "^1.4.3",
+    "@repo/db": "workspace:*",
+    "elysia": "latest"
   },
   "devDependencies": {
     "bun-types": "latest"

@@ -1,10 +1,6 @@
-import { prisma } from "@repo/db";
-import { Elysia } from "elysia";
-
-const app = new Elysia().get("/", () => "Hello Elysia").listen(3000);
+import { app } from "./app";
 
 
-
-console.log(
-  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
-);
+app.listen(8000,()=>{
+  console.log("server is running on port 8000")
+})
