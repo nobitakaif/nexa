@@ -40,5 +40,5 @@ def open_app(name: str) -> dict:
     return {"ok": False, "error": f"No window with '{name}' appeared in 10 seconds"}
 
 
-if __name__ == "__main__":
-    print(open_app("users"))
+# if __name__ == "__main__":
+#     print(open_app("users"))
