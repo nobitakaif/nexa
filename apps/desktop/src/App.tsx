@@ -1,12 +1,24 @@
 
+import { lazy, Suspense } from "react";
 import "./App.css";
-import { AuthPage } from "./components/authpage/AuthPage";
+import { BrowserRouter, Routes, Route } from "react-router"
+// import HomePage from "./pages/HomePage";
+
+const AuthPage  = lazy(() => import("@/pages/AuthPage"))
+const HomePage  = lazy(() => import("@/pages/HomePage"))
 
 function App() {
 
-  return <div className="bg-white h-screen w-full">
-    <AuthPage/>
-  </div>
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<div>Loading</div>}>
+      <Routes>
+        <Route path="/auth" element={<AuthPage/>}/>
+        <Route path="/" element={<HomePage/>}/>
+      </Routes>
+      </Suspense>
+    </BrowserRouter>
+  )
 }
 
 export default App;

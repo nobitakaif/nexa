@@ -5,7 +5,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Check } from "lucide-react";
 
-export function AuthPage() {
+export function Auth() {
     return <div className="h-screen w-full flex justify-center items-center">
         <div className="h-screen w-full bg-[#F7F7F3] flex justify-center items-center ">
             <div className="h-130 w-100  rounded-2xl py-4 px-2 flex flex-col gap-2">
