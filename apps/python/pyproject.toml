@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "dotenv>=0.9.9",
+    "fastapi>=0.170.9",
     "faster-tinyasr>=0.1.0",
     "openai>=3.77.0",
     "uiautomation>=2.0.29",
