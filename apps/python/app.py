@@ -2,7 +2,7 @@ from fastapi import FastAPI, WebSocket
 from faster_tinyasr import Recognizer
 import numpy as np
 from llm import LLM
-from tools import ALL_TOOLS, execute_tool
+from apps.python.tool import ALL_TOOLS, execute_tool
 
 app = FastAPI()
 asr = Recognizer("en")
@@ -23,7 +23,6 @@ async def transcribe(ws: WebSocket):
                     await ws.send_json({"type": "partial", "text": event.text})
                 elif event.type == "final":
                     await ws.send_json({"type": "final", "text": event.text})
-                    # Final result arrives → call LLM
                     await handle_command(ws, event.text)
 
     except Exception:

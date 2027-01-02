@@ -1,6 +1,6 @@
 # agent.py
 from llm import LLM
-from tools import ALL_TOOLS, execute_tool
+from apps.python.tool import ALL_TOOLS, execute_tool
 
 MAX_STEPS = 8
 

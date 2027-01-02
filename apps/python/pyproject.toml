@@ -8,7 +8,10 @@ dependencies = [
     "dotenv>=0.9.9",
     "fastapi>=0.170.9",
     "faster-tinyasr>=0.1.0",
+    "langchain-core>=1.9.8",
+    "langgraph>=1.3.6",
     "openai>=3.77.0",
+    "playwright>=1.66.1",
     "uiautomation>=2.0.29",
     "whisperpipe>=0.1.3",
 ]
